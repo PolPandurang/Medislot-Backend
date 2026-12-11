@@ -33,19 +33,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         this.userDetailsService = userDetailsService;
     }
 
+
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
 
         String path = request.getServletPath();
+        String method = request.getMethod();
+
+        // Always skip CORS preflight requests
+        if ("OPTIONS".equalsIgnoreCase(method)) {
+            return true;
+        }
 
         return path.equals("/api/auth/login")
                 || path.equals("/api/auth/register")
                 || (path.equals("/api/doctors")
-                && request.getMethod().equals("GET"))
+                && "GET".equalsIgnoreCase(method))
                 || (path.startsWith("/api/doctors/")
-                && request.getMethod().equals("GET"))
+                && "GET".equalsIgnoreCase(method))
                 || path.startsWith("/api/ai/");
     }
+
 
     @Override
     protected void doFilterInternal(
