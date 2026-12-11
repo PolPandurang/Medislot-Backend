@@ -79,22 +79,26 @@ public class SecurityConfig {
 
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
-                        )
+                                SessionCreationPolicy.STATELESS)
                 )
 
                 .authenticationProvider(authenticationProvider())
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // Allow CORS preflight requests
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
                         // Public authentication APIs
                         .requestMatchers("/api/auth/**").permitAll()
 
                         // Public doctor registration
-                        .requestMatchers(HttpMethod.POST, "/api/doctors/register").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/doctors/register").permitAll()
 
-                        // Protected doctor appointment APIs (keep before public doctor GET)
-                        .requestMatchers("/api/doctors/appointments/**").hasRole("DOCTOR")
+                        // Protected doctor appointment APIs
+                        .requestMatchers("/api/doctors/appointments/**")
+                        .hasRole("DOCTOR")
 
                         // Public doctor listing and details
                         .requestMatchers(
@@ -112,7 +116,7 @@ public class SecurityConfig {
                         // Patient APIs
                         .requestMatchers("/api/patient/**").hasRole("PATIENT")
 
-                        // AI symptom checker - logged-in patients only
+                        // AI symptom checker
                         .requestMatchers("/api/ai/**").permitAll()
 
                         // Patient cancellation
@@ -140,27 +144,25 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
-        );
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:5173",
+                "https://medislot-smoky.vercel.app"
+        ));
 
-        configuration.setAllowedMethods(
-                List.of(
-                        "GET",
-                        "POST",
-                        "PUT",
-                        "DELETE",
-                        "PATCH",
-                        "OPTIONS"
-                )
-        );
+        configuration.setAllowedMethods(List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "PATCH",
+                "OPTIONS"
+        ));
 
-        configuration.setAllowedHeaders(
-                List.of(
-                        "Authorization",
-                        "Content-Type"
-                )
-        );
+        configuration.setAllowedHeaders(List.of(
+                "Authorization",
+                "Content-Type",
+                "Accept"
+        ));
 
         configuration.setAllowCredentials(true);
 
